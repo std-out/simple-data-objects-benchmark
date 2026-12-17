@@ -7,35 +7,43 @@ Runnable companion project comparing:
 
 ## Run it
 
-Requirements: PHP 8.4+, Composer, and the `mbstring`/`xml` extensions required by Laravel.
-
-```sh
-composer install
-php artisan csv:sample storage/users.csv --rows=100000
-php artisan benchmark:all storage/users.csv --iterations=5
-```
-
-Or run everything in Docker — this suite followed by the
+Everything in Docker, dependencies included — this suite followed by the
 [XML feed benchmark](#xml-feed-import):
 
 ```sh
 make bench
 ```
 
+Or on your own PHP 8.4+ with Composer, OPcache and the `mbstring`/`xml` extensions:
+
+```sh
+composer install
+php artisan csv:sample storage/users.csv --rows=100000
+php -d opcache.enable_cli=1 -d opcache.jit=tracing -d opcache.jit_buffer_size=64M artisan benchmark:all
+```
+
+The first line of the output shows whether OPcache and JIT are on. Both are off
+by default on the command line, and the numbers are not comparable without them.
+
 `benchmark:all` compares both libraries on flat and nested hydration, a 20-item
 typed collection, date casts, flat/nested/collection serialization, retained
 memory, and 100,000-row streaming CSV hydration. `benchmark:csv` runs just the
 CSV scenario.
 
-Before measuring, it runs both libraries' cache-warming commands (`sdo:warm`
-and `data:cache-structures`), then reports steady-state rows/sec and peak
-memory. Run it a few times on the same machine and use the median.
+Both libraries' caches (`sdo:warm` and `data:cache-structures`) are warmed first,
+in a separate process, the way a deployment does it. A process that builds the
+metadata itself keeps running `eval()`'d closures, which OPcache and JIT skip, so
+the benchmark stops with an error if a DataObject class is not served from its
+cache file.
+
+Each scenario runs in 7 rounds of about 100 ms, alternating between the two
+libraries, and the median is reported. Change that with `--rounds` and `--round-ms`.
 
 ## XML feed import
 
 ```sh
 php artisan xml:sample storage/offers.xml --nodes=100000
-php artisan benchmark:xml storage/offers.xml
+php -d opcache.enable_cli=1 -d opcache.jit=tracing -d opcache.jit_buffer_size=64M artisan benchmark:xml
 ```
 
 Or in Docker: `make bench-xml` for this benchmark alone (`make bench` runs it after the main suite).

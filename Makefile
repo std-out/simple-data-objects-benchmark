@@ -1,3 +1,6 @@
+export HOST_UID := $(shell id -u)
+export HOST_GID := $(shell id -g)
+
 .PHONY: build install sample bench bench-xml showcase types shell clean
 
 build:
@@ -6,23 +9,23 @@ build:
 install:
 	docker compose run --rm benchmark composer install --no-interaction --prefer-dist
 
-sample:
+sample: install
 	docker compose run --rm benchmark php artisan csv:sample storage/users.csv --rows=100000
 
-bench:
+bench: install
 	docker compose run --rm benchmark sh -c "\
 		php artisan csv:sample storage/users.csv --rows=100000 \
 		&& php artisan benchmark:all \
 		&& php artisan xml:sample storage/offers.xml --nodes=100000 \
 		&& php artisan benchmark:xml"
 
-bench-xml:
+bench-xml: install
 	docker compose run --rm benchmark sh -c "php artisan xml:sample storage/offers.xml --nodes=100000 && php artisan benchmark:xml"
 
-showcase:
+showcase: install
 	docker compose run --rm benchmark php artisan showcase:data
 
-types:
+types: install
 	docker compose run --rm benchmark php artisan sdo:typescript app/Data --output=resources/js/types/data-objects.d.ts
 
 shell:

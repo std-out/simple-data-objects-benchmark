@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Benchmark\Fixtures\Own\Xml\OfferData as OwnOfferData;
 use App\Benchmark\Fixtures\Spatie\Xml\OfferData as SpatieOfferData;
+use App\Support\WarmedCaches;
 use App\Support\XmlOffers;
 use Closure;
 use Illuminate\Console\Command;
@@ -29,6 +30,8 @@ final class BenchmarkXml extends Command
         $scenarios = $this->scenarios();
 
         if ($this->option('scenario') !== null) {
+            WarmedCaches::assertServedFromFiles(OwnOfferData::class);
+
             $start = hrtime(true);
             $checksum = (array_values($scenarios)[(int) $this->option('scenario')] ?? static fn (): array => [0, 0])($path);
 
@@ -42,7 +45,10 @@ final class BenchmarkXml extends Command
             return self::SUCCESS;
         }
 
-        $this->line('PHP '.PHP_VERSION.' | file: '.number_format(filesize($path) / 1048576, 1).' MB');
+        WarmedCaches::warm();
+
+        $this->info(WarmedCaches::describeRuntime());
+        $this->line('File: '.number_format(filesize($path) / 1048576, 1).' MB');
         $this->line('Each scenario runs in its own process: peak RSS also counts what libxml allocates');
         $this->line('outside PHP\'s memory manager, which memory_get_peak_usage() (the heap column) cannot see.');
         $this->line('The baseline row is what the booted Laravel process costs before any XML is read.');
@@ -97,15 +103,7 @@ final class BenchmarkXml extends Command
     /** @return array{seconds: float, heap: int, rss: int, checksum: int, nodes: int}|null */
     private function runScenario(int $index, string $path): ?array
     {
-        $command = implode(' ', [
-            escapeshellarg(PHP_BINARY),
-            '-d memory_limit=-1',
-            escapeshellarg(base_path('artisan')),
-            'benchmark:xml',
-            escapeshellarg($path),
-            "--scenario={$index}",
-        ]);
-
+        $command = WarmedCaches::artisan('benchmark:xml', $path, "--scenario={$index}");
         $result = json_decode((string) shell_exec($command), true);
 
         return is_array($result) ? [...$result, 'nodes' => $result['checksum'][1], 'checksum' => $result['checksum'][0]] : null;

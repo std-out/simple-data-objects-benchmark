@@ -14,6 +14,6 @@ RUN { \
     echo 'opcache.jit_buffer_size=64M'; \
     } > /usr/local/etc/php/conf.d/opcache-cli.ini
 
-WORKDIR /app/pet-benchmark
+WORKDIR /app
 
-CMD ["php", "artisan", "benchmark:all"]
+CMD ["php", "artisan", "list", "benchmark"]

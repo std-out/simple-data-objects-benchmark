@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "94c610a661821ad074486cc7fa5cb541",
+    "content-hash": "e03489959bebe8ad14768091a88d5724",
     "packages": [
         {
             "name": "brick/math",
@@ -3594,11 +3594,17 @@
         },
         {
             "name": "std-out/simple-data-objects",
-            "version": "dev-main",
+            "version": "v3.0.6",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/std-out/simple-data-objects.git",
+                "reference": "c1b6c12fa33fbfcee2743c995d2b363f6221bc13"
+            },
             "dist": {
-                "type": "path",
-                "url": "..",
-                "reference": "f5f5562abed79f2aa4b2e9b50f3e343f7ff8b22d"
+                "type": "zip",
+                "url": "https://api.github.com/repos/std-out/simple-data-objects/zipball/c1b6c12fa33fbfcee2743c995d2b363f6221bc13",
+                "reference": "c1b6c12fa33fbfcee2743c995d2b363f6221bc13",
+                "shasum": ""
             },
             "require": {
                 "illuminate/contracts": "^12.0|^13.0",
@@ -3611,12 +3617,16 @@
                 "illuminate/database": "^12.0|^13.0",
                 "illuminate/http": "^12.0|^13.0",
                 "illuminate/pagination": "^12.0|^13.0",
+                "infection/infection": "^0.35",
                 "laravel/pint": "^1.0",
                 "orchestra/testbench": "^11.0",
+                "phpstan/phpstan": "^2.1",
                 "phpunit/phpunit": "^11.0"
             },
             "suggest": {
+                "ext-libxml": "Required to use BaseData::lazyXml() (bundled with PHP by default)",
                 "ext-sodium": "Required to use EncryptedCast (bundled with PHP by default)",
+                "ext-xmlreader": "Required to use BaseData::lazyXml() (bundled with PHP by default)",
                 "illuminate/console": "Required to use the sdo:warm, sdo:clear, sdo:typescript, and make:data artisan commands",
                 "illuminate/database": "Required to use HasLaravelIntegration::fromModel(), IsEloquentCastable, AsDataCollection, or make:data --from-model",
                 "illuminate/http": "Required to use HasLaravelIntegration::fromRequest() and toResponse()",
@@ -3625,36 +3635,21 @@
             },
             "bin": [
                 "bin/sdo-warm",
-                "bin/sdo-typescript"
+                "bin/sdo-typescript",
+                "bin/sdo-generate"
             ],
             "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "3.x-dev"
+                }
+            },
             "autoload": {
                 "psr-4": {
                     "StdOut\\SimpleDataObjects\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "StdOut\\SimpleDataObjects\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "lint": [
-                    "vendor/bin/pint"
-                ],
-                "lint:check": [
-                    "vendor/bin/pint --test"
-                ],
-                "test": [
-                    "vendor/bin/phpunit --no-coverage"
-                ],
-                "test:coverage": [
-                    "vendor/bin/phpunit --coverage-text --coverage-clover=build/coverage.xml"
-                ],
-                "coverage:check": [
-                    "php bin/check-coverage.php build/coverage.xml 100"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -3666,18 +3661,20 @@
             ],
             "description": "Lightweight typed Data Transfer Object library for PHP 8.4+ with attribute-driven hydration",
             "keywords": [
+                "Simple",
                 "data-object",
                 "data-transfer-object",
                 "dto",
                 "hydration",
                 "laravel",
-                "livewire",
-                "simple"
+                "livewire"
             ],
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
+            "support": {
+                "issues": "https://github.com/std-out/simple-data-objects/issues",
+                "source": "https://github.com/std-out/simple-data-objects/tree/v3.0.6"
+            },
+            "time": "2026-12-09T11:52:54+00:00",
+            "published-time": "2026-12-09T11:53:28+00:00"
         },
         {
             "name": "symfony/clock",
@@ -6462,15 +6459,13 @@
     ],
     "packages-dev": [],
     "aliases": [],
-    "minimum-stability": "dev",
-    "stability-flags": {
-        "std-out/simple-data-objects": 20
-    },
+    "minimum-stability": "stable",
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
         "php": "^8.4"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
