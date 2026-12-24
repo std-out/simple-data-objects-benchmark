@@ -1,9 +1,7 @@
 services:
   benchmark:
-    build: .
-    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
-    environment:
-      COMPOSER_HOME: /tmp/composer
-    volumes:
-      - .:/app
-    working_dir: /app
+    build:
+      context: .
+      args:
+        SDO_PREVIOUS: ${PREVIOUS:-3.2.0}
+    image: simple-data-objects-benchmark

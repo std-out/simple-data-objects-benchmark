@@ -6,6 +6,8 @@ namespace App\Console\Commands;
 
 use App\Benchmark\Fixtures\Own\Xml\OfferData as OwnOfferData;
 use App\Benchmark\Fixtures\Spatie\Xml\OfferData as SpatieOfferData;
+use App\Support\Bench;
+use App\Support\Versions;
 use App\Support\WarmedCaches;
 use App\Support\XmlOffers;
 use Closure;
@@ -45,9 +47,15 @@ final class BenchmarkXml extends Command
             return self::SUCCESS;
         }
 
-        WarmedCaches::warm();
+        exec(Versions::currentCommand(WarmedCaches::artisan('benchmark:warm')).' 2>&1');
+        $warmPrevious = Versions::previousCommand(WarmedCaches::artisan('benchmark:warm'));
+
+        if ($warmPrevious !== null) {
+            exec($warmPrevious.' 2>&1');
+        }
 
         $this->info(WarmedCaches::describeRuntime());
+        $this->line('DataObject '.Versions::currentLabel().', compared with '.Versions::previousLabel().' and laravel-data.');
         $this->line('File: '.number_format(filesize($path) / 1048576, 1).' MB');
         $this->line('Each scenario runs in its own process: peak RSS also counts what libxml allocates');
         $this->line('outside PHP\'s memory manager, which memory_get_peak_usage() (the heap column) cannot see.');
@@ -58,6 +66,8 @@ final class BenchmarkXml extends Command
         $baseline = $this->runScenario(-1, $path);
         $rows = [[
             'Baseline: booted app, nothing parsed',
+            '—',
+            '—',
             '—',
             '—',
             number_format($baseline['heap'] / 1048576, 1).' MB',
@@ -76,17 +86,23 @@ final class BenchmarkXml extends Command
 
             $checksums[$result['checksum']] = true;
             $nodes ??= $result['nodes'];
+            $before = str_starts_with($label, 'DataObject') ? $this->runScenario($index, $path, previous: true) : null;
+            $speed = $result['nodes'] / $result['seconds'];
+            $speedBefore = $before === null ? null : $before['nodes'] / $before['seconds'];
 
             $rows[] = [
                 $label,
                 number_format($result['seconds'], 2).' s',
-                number_format($result['nodes'] / $result['seconds']),
+                number_format($speed),
+                $speedBefore === null ? '—' : number_format($speedBefore),
+                Bench::change($speed, $speedBefore, true),
                 number_format($result['heap'] / 1048576, 1).' MB',
                 number_format($result['rss'] / 1048576, 1).' MB',
             ];
         }
 
-        $this->table(['Scenario', 'Time', 'Nodes/s', 'PHP heap (peak)', 'Process RSS (peak)'], $rows);
+        $label = Versions::previousLabel();
+        $this->table(['Scenario', 'Time', 'Nodes/s', "{$label} nodes/s", "vs {$label}", 'PHP heap (peak)', 'Process RSS (peak)'], $rows);
 
         if (count($checksums) !== 1) {
             $this->error('Checksum mismatch: the scenarios did not produce the same data.');
@@ -101,9 +117,15 @@ final class BenchmarkXml extends Command
     }
 
     /** @return array{seconds: float, heap: int, rss: int, checksum: int, nodes: int}|null */
-    private function runScenario(int $index, string $path): ?array
+    private function runScenario(int $index, string $path, bool $previous = false): ?array
     {
         $command = WarmedCaches::artisan('benchmark:xml', $path, "--scenario={$index}");
+        $command = $previous ? Versions::previousCommand($command) : Versions::currentCommand($command);
+
+        if ($command === null) {
+            return null;
+        }
+
         $result = json_decode((string) shell_exec($command), true);
 
         return is_array($result) ? [...$result, 'nodes' => $result['checksum'][1], 'checksum' => $result['checksum'][0]] : null;

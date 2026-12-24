@@ -67,6 +67,22 @@ final readonly class Bench
         return ($value >= 0 ? '+' : '').number_format($value, 1).'%';
     }
 
+    public static function versus(float $own, float $other, bool $higherIsBetter): string
+    {
+        if ($own == 0.0 || $other == 0.0) {
+            return 'n/a';
+        }
+
+        $times = $higherIsBetter ? $own / $other : $other / $own;
+
+        return self::percent($own, $other, $higherIsBetter).' (×'.number_format($times, $times >= 10 ? 0 : 1).')';
+    }
+
+    public static function change(float $current, ?float $previous, bool $higherIsBetter): string
+    {
+        return $previous === null ? '—' : self::percent($current, $previous, $higherIsBetter);
+    }
+
     private function calibrate(Closure $callback): int
     {
         $target = $this->roundMilliseconds / 1000;

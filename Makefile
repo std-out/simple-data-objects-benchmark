@@ -1,35 +1,35 @@
-export HOST_UID := $(shell id -u)
-export HOST_GID := $(shell id -g)
+SDO_SRC ?=
+PREVIOUS_SRC ?=
+export PREVIOUS ?= 3.2.0
+ROUNDS ?= 5
+RUNS ?= 5
+RUN := docker compose run --rm \
+	$(if $(SDO_SRC),-e SDO_CURRENT=local -v $(abspath $(SDO_SRC)):/app/vendor/std-out/simple-data-objects/src:ro) \
+	$(if $(PREVIOUS_SRC),-e SDO_PREVIOUS=baseline -v $(abspath $(PREVIOUS_SRC)):/opt/sdo-previous/src:ro) \
+	benchmark
 
-.PHONY: build install sample bench bench-xml showcase types shell clean
+.PHONY: build bench bench-quick bench-xml showcase types shell clean
 
 build:
 	docker compose build
 
-install:
-	docker compose run --rm benchmark composer install --no-interaction --prefer-dist
+bench: build
+	$(RUN) sh -c "php artisan benchmark:all && php artisan benchmark:xml"
 
-sample: install
-	docker compose run --rm benchmark php artisan csv:sample storage/users.csv --rows=100000
+bench-quick: build
+	$(RUN) php artisan benchmark:average --runs=$(RUNS) --rounds=$(ROUNDS)
 
-bench: install
-	docker compose run --rm benchmark sh -c "\
-		php artisan csv:sample storage/users.csv --rows=100000 \
-		&& php artisan benchmark:all \
-		&& php artisan xml:sample storage/offers.xml --nodes=100000 \
-		&& php artisan benchmark:xml"
+bench-xml: build
+	$(RUN) php artisan benchmark:xml
 
-bench-xml: install
-	docker compose run --rm benchmark sh -c "php artisan xml:sample storage/offers.xml --nodes=100000 && php artisan benchmark:xml"
+showcase: build
+	$(RUN) php artisan showcase:data
 
-showcase: install
-	docker compose run --rm benchmark php artisan showcase:data
+types: build
+	docker compose run --rm --user $(shell id -u):$(shell id -g) -v $(CURDIR)/resources:/app/resources benchmark php artisan sdo:typescript app/Data --output=resources/js/types/data-objects.d.ts
 
-types: install
-	docker compose run --rm benchmark php artisan sdo:typescript app/Data --output=resources/js/types/data-objects.d.ts
-
-shell:
-	docker compose run --rm benchmark sh
+shell: build
+	$(RUN) sh
 
 clean:
-	docker compose down --volumes --remove-orphans
+	docker compose down --volumes --remove-orphans --rmi local

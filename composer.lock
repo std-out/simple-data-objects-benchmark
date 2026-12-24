@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "613cc65191018f3c18f4c1e6ee2db339",
+    "content-hash": "26c336553dc15bdf671afa47c78f1126",
     "packages": [
         {
             "name": "brick/math",
@@ -3594,16 +3594,16 @@
         },
         {
             "name": "std-out/simple-data-objects",
-            "version": "v3.1.0",
+            "version": "v3.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/std-out/simple-data-objects.git",
-                "reference": "f57c6914143a081bc99a2530a16265748047429b"
+                "reference": "64c7dbfa81785ba2496624f33cc022e578d4c1c0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/std-out/simple-data-objects/zipball/f57c6914143a081bc99a2530a16265748047429b",
-                "reference": "f57c6914143a081bc99a2530a16265748047429b",
+                "url": "https://api.github.com/repos/std-out/simple-data-objects/zipball/64c7dbfa81785ba2496624f33cc022e578d4c1c0",
+                "reference": "64c7dbfa81785ba2496624f33cc022e578d4c1c0",
                 "shasum": ""
             },
             "require": {
@@ -3671,10 +3671,9 @@
             ],
             "support": {
                 "issues": "https://github.com/std-out/simple-data-objects/issues",
-                "source": "https://github.com/std-out/simple-data-objects/tree/v3.1.0"
+                "source": "https://github.com/std-out/simple-data-objects/tree/v3.3.0"
             },
-            "time": "2026-12-17T13:45:19+00:00",
-            "published-time": "2026-12-17T13:45:28+00:00"
+            "time": "2026-12-24T10:34:17+00:00"
         },
         {
             "name": "symfony/clock",
@@ -6467,5 +6466,5 @@
         "php": "^8.4"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.6.0"
 }

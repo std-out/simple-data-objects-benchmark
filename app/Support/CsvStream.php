@@ -11,12 +11,18 @@ use Generator;
 
 final class CsvStream
 {
-    public const array HEADERS = ['Scenario', 'DataObject rows/s', 'laravel-data rows/s', 'DataObject faster', 'DataObject peak', 'laravel-data peak', 'DataObject less memory'];
-
     private const int WARMUP_ROWS = 500;
 
     /** @return list<string> */
-    public static function row(string $path, int $rounds): array
+    public static function headers(): array
+    {
+        $previous = Versions::previousLabel();
+
+        return ['Scenario', 'DataObject rows/s', "{$previous} rows/s", "vs {$previous}", 'laravel-data rows/s', 'vs laravel-data', 'DataObject peak', "{$previous} peak", 'laravel-data peak', 'memory vs laravel-data'];
+    }
+
+    /** @return array<string, array{speed: float, peak: float}> */
+    public static function compare(string $path, int $rounds): array
     {
         $factories = [
             'own' => static fn (iterable $rows): iterable => OwnFlatData::lazyCollection($rows),
@@ -41,16 +47,30 @@ final class CsvStream
             }
         }
 
-        ['own' => $own, 'spatie' => $spatie] = array_map(static fn (array $metrics): array => array_map(Bench::median(...), $metrics), $samples);
+        return array_map(static fn (array $metrics): array => array_map(Bench::median(...), $metrics), $samples);
+    }
+
+    /**
+     * @param  array<string, array{speed: float, peak: float}>  $current
+     * @param  array<string, array{speed: float, peak: float}>|null  $previous
+     * @return list<string>
+     */
+    public static function row(array $current, ?array $previous): array
+    {
+        ['own' => $own, 'spatie' => $spatie] = $current;
+        $before = $previous['own'] ?? null;
 
         return [
             'CSV streaming',
             number_format($own['speed']),
+            $before === null ? '—' : number_format($before['speed']),
+            Bench::change($own['speed'], $before['speed'] ?? null, true),
             number_format($spatie['speed']),
-            Bench::percent($own['speed'], $spatie['speed'], true),
+            Bench::versus($own['speed'], $spatie['speed'], true),
             Bench::bytes($own['peak']),
+            $before === null ? '—' : Bench::bytes($before['peak']),
             Bench::bytes($spatie['peak']),
-            Bench::percent($own['peak'], $spatie['peak'], false),
+            Bench::versus($own['peak'], $spatie['peak'], false),
         ];
     }
 

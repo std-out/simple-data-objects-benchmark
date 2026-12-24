@@ -14,6 +14,27 @@ Everything in Docker, dependencies included — this suite followed by the
 make bench
 ```
 
+The image holds the dependencies and both sample files, so only the first
+run builds anything. For the throughput figures alone, as the mean of five
+separate runs:
+
+```sh
+make bench-quick
+```
+
+Every table also shows the previous release next to the installed one, and the
+difference between them. Each version is measured in its own process, under the
+same conditions. The previous release is the tag named by `PREVIOUS` (3.2.0 by
+default): `make bench PREVIOUS=3.1.0`.
+
+The comparison with `laravel-data` is given both as a percentage and as a
+multiple: `+5,134.0% (×52)` means 52 times the throughput.
+
+To measure a local checkout of the library instead of the installed release,
+point `SDO_SRC` at its `src` directory, and optionally `PREVIOUS_SRC` at the
+`src` to compare it with:
+`make bench-quick SDO_SRC=../simple-data-objects/src`.
+
 Or on your own PHP 8.4+ with Composer, OPcache and the `mbstring`/`xml` extensions:
 
 ```sh
