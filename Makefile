@@ -1,6 +1,6 @@
 SDO_SRC ?=
 PREVIOUS_SRC ?=
-export PREVIOUS ?= 3.4.0
+export PREVIOUS ?= 3.5.0
 ROUNDS ?= 5
 RUNS ?= 5
 RUN := docker compose run --rm \

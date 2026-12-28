@@ -3,5 +3,5 @@ services:
     build:
       context: .
       args:
-        SDO_PREVIOUS: ${PREVIOUS:-3.4.0}
+        SDO_PREVIOUS: ${PREVIOUS:-3.5.0}
     image: simple-data-objects-benchmark
