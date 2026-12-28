@@ -24,8 +24,8 @@ make bench-quick
 
 Every table also shows the previous release next to the installed one, and the
 difference between them. Each version is measured in its own process, under the
-same conditions. The previous release is the tag named by `PREVIOUS` (3.3.0 by
-default): `make bench PREVIOUS=3.2.0`.
+same conditions. The previous release is the tag named by `PREVIOUS` (3.4.0 by
+default): `make bench PREVIOUS=3.3.0`.
 
 The comparison with `laravel-data` is given both as a percentage and as a
 multiple: `+5,134.0% (×52)` means 52 times the throughput.
