@@ -3594,16 +3594,16 @@
         },
         {
             "name": "std-out/simple-data-objects",
-            "version": "v3.7.0",
+            "version": "v3.7.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/std-out/simple-data-objects.git",
-                "reference": "2905db0a05ae44764d0df133db7408ff26d19d6d"
+                "reference": "1a49a3b3e8abd7cc8d4a8aba3b3c03fd6125cb75"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/std-out/simple-data-objects/zipball/2905db0a05ae44764d0df133db7408ff26d19d6d",
-                "reference": "2905db0a05ae44764d0df133db7408ff26d19d6d",
+                "url": "https://api.github.com/repos/std-out/simple-data-objects/zipball/1a49a3b3e8abd7cc8d4a8aba3b3c03fd6125cb75",
+                "reference": "1a49a3b3e8abd7cc8d4a8aba3b3c03fd6125cb75",
                 "shasum": ""
             },
             "require": {
@@ -3671,9 +3671,9 @@
             ],
             "support": {
                 "issues": "https://github.com/std-out/simple-data-objects/issues",
-                "source": "https://github.com/std-out/simple-data-objects/tree/v3.7.0"
+                "source": "https://github.com/std-out/simple-data-objects/tree/v3.7.1"
             },
-            "time": "2026-12-29T10:47:10+00:00"
+            "time": "2026-12-29T12:09:02+00:00"
         },
         {
             "name": "symfony/clock",
