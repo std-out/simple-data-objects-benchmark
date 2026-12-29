@@ -20,7 +20,7 @@ WORKDIR /app
 COPY composer.json composer.lock ./
 RUN composer install --no-interaction --prefer-dist --no-scripts --no-autoloader
 
-ARG SDO_PREVIOUS=3.5.0
+ARG SDO_PREVIOUS=3.6.0
 ENV SDO_PREVIOUS=${SDO_PREVIOUS}
 RUN git clone --quiet --depth 1 --branch v${SDO_PREVIOUS} https://github.com/std-out/simple-data-objects /opt/sdo-previous
 
