@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7537ab384c83ab0be94a52f01b5fb051",
+    "content-hash": "839572098112c19f07c28e3948e4abf1",
     "packages": [
         {
             "name": "brick/math",
@@ -3594,16 +3594,16 @@
         },
         {
             "name": "std-out/simple-data-objects",
-            "version": "v3.7.1",
+            "version": "v3.8.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/std-out/simple-data-objects.git",
-                "reference": "1a49a3b3e8abd7cc8d4a8aba3b3c03fd6125cb75"
+                "reference": "7c0c36a7aa307b33c661fb85c596eae2fee0d0b9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/std-out/simple-data-objects/zipball/1a49a3b3e8abd7cc8d4a8aba3b3c03fd6125cb75",
-                "reference": "1a49a3b3e8abd7cc8d4a8aba3b3c03fd6125cb75",
+                "url": "https://api.github.com/repos/std-out/simple-data-objects/zipball/7c0c36a7aa307b33c661fb85c596eae2fee0d0b9",
+                "reference": "7c0c36a7aa307b33c661fb85c596eae2fee0d0b9",
                 "shasum": ""
             },
             "require": {
@@ -3671,9 +3671,9 @@
             ],
             "support": {
                 "issues": "https://github.com/std-out/simple-data-objects/issues",
-                "source": "https://github.com/std-out/simple-data-objects/tree/v3.7.1"
+                "source": "https://github.com/std-out/simple-data-objects/tree/v3.8.0"
             },
-            "time": "2026-12-29T12:09:02+00:00"
+            "time": "2026-12-29T16:39:27+00:00"
         },
         {
             "name": "symfony/clock",
