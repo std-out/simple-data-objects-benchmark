@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Benchmark\Scenarios;
+use App\Support\Mappers;
+use Closure;
 use Illuminate\Console\Command;
 
 final class WarmCaches extends Command
@@ -19,7 +22,14 @@ final class WarmCaches extends Command
             return self::FAILURE;
         }
 
-        foreach (glob(config('simple-data-objects.cache_path').'/*.meta.php') as $file) {
+        Mappers::generateObjectHydrator();
+        $scenarios = new Scenarios;
+
+        foreach ([...$scenarios->hydration, ...$scenarios->serialization] as $callbacks) {
+            array_map(static fn (Closure $callback): mixed => $callback(), $callbacks);
+        }
+
+        foreach ([...glob(config('simple-data-objects.cache_path').'/*.meta.php'), ...Mappers::cacheFiles()] as $file) {
             touch($file, time() - 3600);
         }
 

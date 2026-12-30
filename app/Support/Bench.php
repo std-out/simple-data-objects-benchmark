@@ -10,10 +10,12 @@ final readonly class Bench
 {
     public function __construct(private int $rounds, private int $roundMilliseconds) {}
 
-    /** @return array{own: array{ops: float, cpu: float}, spatie: array{ops: float, cpu: float}} */
-    public function compare(Closure $own, Closure $spatie): array
+    /**
+     * @param  array<string, Closure>  $callbacks
+     * @return array<string, array{ops: float, cpu: float}>
+     */
+    public function measure(array $callbacks): array
     {
-        $callbacks = ['own' => $own, 'spatie' => $spatie];
         $iterations = array_map($this->calibrate(...), $callbacks);
         $samples = [];
 

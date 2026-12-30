@@ -8,7 +8,7 @@ RUN := docker compose run --rm \
 	$(if $(PREVIOUS_SRC),-e SDO_PREVIOUS=baseline -v $(abspath $(PREVIOUS_SRC)):/opt/sdo-previous/src:ro) \
 	benchmark
 
-.PHONY: build bench bench-quick bench-xml showcase types shell clean
+.PHONY: build bench bench-quick bench-xml bench-libraries showcase types shell clean
 
 build:
 	docker compose build
@@ -21,6 +21,9 @@ bench-quick: build
 
 bench-xml: build
 	$(RUN) php artisan benchmark:xml
+
+bench-libraries: build
+	$(RUN) php artisan benchmark:libraries
 
 showcase: build
 	$(RUN) php artisan showcase:data

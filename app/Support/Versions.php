@@ -46,7 +46,7 @@ final class Versions
     }
 
     /** @return array<string, mixed> */
-    private static function json(string $command): array
+    public static function json(string $command): array
     {
         exec($command.' 2>&1', $output, $exitCode);
         $result = json_decode((string) end($output), true);

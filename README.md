@@ -57,8 +57,34 @@ metadata itself keeps running `eval()`'d closures, which OPcache and JIT skip, s
 the benchmark stops with an error if a DataObject class is not served from its
 cache file.
 
-Each scenario runs in 7 rounds of about 100 ms, alternating between the two
-libraries, and the median is reported. Change that with `--rounds` and `--round-ms`.
+Each library is timed in a process of its own for each scenario, in 7 rounds of
+about 100 ms, and the median is reported. Change that with `--rounds` and
+`--round-ms`. Timing everything in one process lets the JIT state left by the
+earlier scenarios slow the later ones down, by up to half in the serialization
+rows.
+
+## Other libraries
+
+```sh
+make bench-libraries
+```
+
+`benchmark:libraries` runs the same hydration and serialization scenarios
+against three more libraries next to `laravel-data`:
+
+- [`cuyz/valinor`](https://github.com/CuyZ/Valinor) — `MapperBuilder` and
+  `NormalizerBuilder` with a `FileSystemCache`;
+- [`symfony/serializer`](https://github.com/symfony/serializer) —
+  `ObjectNormalizer` with cached class metadata, property types and property
+  paths (`PhpFilesAdapter`);
+- [`eventsauce/object-hydrator`](https://github.com/EventSaucePHP/ObjectHydrator)
+  — the mapper dumped by `ObjectMapperCodeGenerator`, not the reflection one.
+
+Every library gets the same payloads and a DTO of the same shape, written with
+its own attributes (`app/Benchmark/Fixtures`). Each one's cache is filled in a
+separate process before anything is timed, and the run stops if a library
+writes to its cache while being measured, or if the libraries do not produce
+the same data from a scenario.
 
 ## XML feed import
 

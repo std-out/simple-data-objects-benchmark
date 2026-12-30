@@ -9,11 +9,7 @@ use App\Benchmark\Fixtures\Own\FlatData as OwnFlatData;
 use App\Benchmark\Fixtures\Own\PersonData as OwnPersonData;
 use App\Benchmark\Fixtures\Own\SimpleData as OwnSimpleData;
 use App\Benchmark\Fixtures\Own\TeamData as OwnTeamData;
-use App\Benchmark\Fixtures\Spatie\EventData as SpatieEventData;
-use App\Benchmark\Fixtures\Spatie\FlatData as SpatieFlatData;
-use App\Benchmark\Fixtures\Spatie\PersonData as SpatiePersonData;
-use App\Benchmark\Fixtures\Spatie\SimpleData as SpatieSimpleData;
-use App\Benchmark\Fixtures\Spatie\TeamData as SpatieTeamData;
+use App\Benchmark\Scenarios;
 use App\Support\Bench;
 use App\Support\CsvStream;
 use App\Support\CsvUsers;
@@ -46,7 +42,7 @@ final class BenchmarkAll extends Command
 
         $this->info(WarmedCaches::describeRuntime()." | median of {$rounds} rounds, {$roundMilliseconds} ms each");
         $this->line('DataObject '.Versions::currentLabel().', compared with '.Versions::previousLabel().' and laravel-data.');
-        $this->line('Same payloads, equivalent DTO shapes, same Laravel runtime; each version in its own process.');
+        $this->line('Same payloads, equivalent DTO shapes, same Laravel runtime; each library and scenario is timed in a process of its own.');
         $this->newLine();
 
         $this->comparison('Throughput', 'ops/s', $current['throughput'], $previous['throughput'] ?? null, 'ops', 0, true);
@@ -70,45 +66,24 @@ final class BenchmarkAll extends Command
             CsvUsers::writeSample($path, 100_000);
         }
 
-        $bench = new Bench($rounds, $roundMilliseconds);
-
         WarmedCaches::warm();
         WarmedCaches::assertServedFromFiles(OwnSimpleData::class, OwnPersonData::class, OwnTeamData::class, OwnEventData::class, OwnFlatData::class);
 
-        $simple = static fn (): array => ['id' => 1, 'name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'country_code' => 'GB'];
-        $nested = static fn (): array => ['name' => 'Ada Lovelace', 'address' => ['street' => '12 Analytical Engine Ave', 'city' => 'London', 'zip' => 'SW1A 1AA']];
-        $teamPayload = [
-            'name' => 'Engineering',
-            'members' => array_map(static fn (int $i): array => ['name' => "Member {$i}", 'email' => "member{$i}@example.com"], range(1, 20)),
-        ];
-        $team = static fn (): array => $teamPayload;
-        $event = static fn (): array => ['name' => 'PHP Conference', 'startsAt' => '2026-01-15'];
-
-        $ownSimple = OwnSimpleData::from($simple());
-        $spatieSimple = SpatieSimpleData::from($simple());
-        $ownPerson = OwnPersonData::from($nested());
-        $spatiePerson = SpatiePersonData::from($nested());
-        $ownTeam = OwnTeamData::from($team());
-        $spatieTeam = SpatieTeamData::from($team());
-
-        $hydration = [
-            'flat hydration' => [static fn () => OwnSimpleData::from($simple()), static fn () => SpatieSimpleData::from($simple())],
-            'nested hydration' => [static fn () => OwnPersonData::from($nested()), static fn () => SpatiePersonData::from($nested())],
-            'collection hydration (20)' => [static fn () => OwnTeamData::from($team()), static fn () => SpatieTeamData::from($team())],
-            'date cast hydration' => [static fn () => OwnEventData::from($event()), static fn () => SpatieEventData::from($event())],
-        ];
-        $serialization = [
-            'flat serialization' => [static fn () => $ownSimple->toArray(), static fn () => $spatieSimple->toArray()],
-            'nested serialization' => [static fn () => $ownPerson->toArray(), static fn () => $spatiePerson->toArray()],
-            'collection serialization (20)' => [static fn () => $ownTeam->toArray(), static fn () => $spatieTeam->toArray()],
-        ];
+        $scenarios = new Scenarios;
+        $time = static fn (string $scenario, string $library): array => Versions::json(
+            WarmedCaches::artisan('benchmark:scenario', $scenario, $library, "--rounds={$rounds}", "--round-ms={$roundMilliseconds}"),
+        );
+        $names = array_keys([...$scenarios->hydration, ...$scenarios->serialization]);
 
         return [
-            'throughput' => array_map(static fn (array $pair): array => $bench->compare(...$pair), [...$hydration, ...$serialization]),
-            'memory' => array_map(static fn (array $pair): array => array_map(
-                static fn (\Closure $callback): array => ['bytes' => Bench::retainedBytes($callback)],
-                ['own' => $pair[0], 'spatie' => $pair[1]],
-            ), $hydration),
+            'throughput' => array_combine($names, array_map(
+                static fn (string $scenario): array => ['own' => $time($scenario, Scenarios::OWN), 'spatie' => $time($scenario, Scenarios::SPATIE)],
+                $names,
+            )),
+            'memory' => array_map(static fn (array $callbacks): array => [
+                'own' => ['bytes' => Bench::retainedBytes($callbacks[Scenarios::OWN])],
+                'spatie' => ['bytes' => Bench::retainedBytes($callbacks[Scenarios::SPATIE])],
+            ], $scenarios->hydration),
             'csv' => $this->option('skip-csv') ? null : CsvStream::compare($path, $rounds),
         ];
     }
