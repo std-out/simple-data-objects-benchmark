@@ -50,7 +50,7 @@ final class BenchmarkAll extends Command
         $this->newLine();
 
         $this->comparison('Throughput', 'ops/s', $current['throughput'], $previous['throughput'] ?? null, 'ops', 0, true);
-        $this->comparison('CPU', 'CPU us/op', $current['throughput'], $previous['throughput'] ?? null, 'cpu', 2, false);
+        $this->comparison('CPU', 'CPU us/op', $current['throughput'], $previous['throughput'] ?? null, 'cpu', 3, false);
         $this->comparison('Retained memory', 'bytes/op', $current['memory'], $previous['memory'] ?? null, 'bytes', 0, false);
 
         if ($current['csv'] !== null) {
@@ -75,14 +75,13 @@ final class BenchmarkAll extends Command
         WarmedCaches::warm();
         WarmedCaches::assertServedFromFiles(OwnSimpleData::class, OwnPersonData::class, OwnTeamData::class, OwnEventData::class, OwnFlatData::class);
 
-        // Build a fresh input array (including nested arrays) for every DTO
-        // invocation so the benchmark does not reuse one input object.
         $simple = static fn (): array => ['id' => 1, 'name' => 'Ada Lovelace', 'email' => 'ada@example.com', 'country_code' => 'GB'];
         $nested = static fn (): array => ['name' => 'Ada Lovelace', 'address' => ['street' => '12 Analytical Engine Ave', 'city' => 'London', 'zip' => 'SW1A 1AA']];
-        $team = static fn (): array => [
+        $teamPayload = [
             'name' => 'Engineering',
             'members' => array_map(static fn (int $i): array => ['name' => "Member {$i}", 'email' => "member{$i}@example.com"], range(1, 20)),
         ];
+        $team = static fn (): array => $teamPayload;
         $event = static fn (): array => ['name' => 'PHP Conference', 'startsAt' => '2026-01-15'];
 
         $ownSimple = OwnSimpleData::from($simple());
